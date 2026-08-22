@@ -3,24 +3,29 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  /* Design reference: https://dreamserp.dreamstechnologies.com/tailwind/index.html
+     (see PLAN.md) - primary accent + page background pulled straight from
+     that theme's own --color-primary / --color-light CSS variables. */
+  --primary: #0f766e;
+  --primary-hover: #0c6760;
+  --page: #f8f9fa;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-page: var(--page);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+/* No dark theme yet: the UI is only styled for light mode (Phase 7 note).
+   Following the OS/browser dark scheme here would turn body text near-white
+   while most elements keep light backgrounds, making text invisible. */
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
