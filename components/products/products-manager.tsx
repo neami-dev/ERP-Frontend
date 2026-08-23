@@ -160,21 +160,21 @@ export function ProductsManager() {
                   <Td>
                     <div className="flex items-center gap-3">
                       <Avatar name={product.name} />
-                      <span className="font-medium text-zinc-900">
+                      <span className="font-medium text-ink">
                         {product.name}
                       </span>
                     </div>
                   </Td>
-                  <Td className="font-mono text-xs text-zinc-500">
+                  <Td className="font-mono text-xs text-body">
                     {product.sku}
                   </Td>
-                  <Td className="text-zinc-500">
+                  <Td className="text-body">
                     {product.category?.name ?? "—"}
                   </Td>
-                  <Td className="text-zinc-500">
+                  <Td className="text-body">
                     {formatMoney(product.sellingPrice)}
                   </Td>
-                  <Td className="text-zinc-500">
+                  <Td className="text-body">
                     {formatMoney(product.purchasePrice)}
                   </Td>
                   <Td>
@@ -182,7 +182,7 @@ export function ProductsManager() {
                       <button
                         type="button"
                         onClick={() => setModal({ edit: product })}
-                        className="text-zinc-400 hover:text-zinc-700"
+                        className="text-body-mid hover:text-ink-mid"
                         aria-label={`Edit ${product.name}`}
                       >
                         <Pencil className="h-4 w-4" />
@@ -190,7 +190,7 @@ export function ProductsManager() {
                       <button
                         type="button"
                         onClick={() => handleDelete(product)}
-                        className="text-zinc-400 hover:text-red-600"
+                        className="text-body-mid hover:text-danger"
                         aria-label={`Delete ${product.name}`}
                       >
                         <Trash2 className="h-4 w-4" />

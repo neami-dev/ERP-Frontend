@@ -17,7 +17,7 @@ export function Pagination({
   if (total === 0) return null;
 
   return (
-    <div className="flex items-center justify-between border-t border-zinc-200 px-4 py-3 text-sm text-zinc-500">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-mute px-4 py-3 text-sm text-body">
       <span>
         Page {page} of {totalPages} &middot; {total} total
       </span>

@@ -4,6 +4,8 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth/auth-context";
 import { FormError } from "@/components/form-error";
+import { Field, Input } from "@/components/ui/field";
+import { Button } from "@/components/ui/button";
 
 export function LoginForm() {
   const { login } = useAuth();
@@ -28,54 +30,44 @@ export function LoginForm() {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div>
-        <h1 className="text-lg font-semibold text-zinc-900">Log in</h1>
-        <p className="text-sm text-zinc-500">Welcome back.</p>
+        <h1 className="text-2xl font-semibold tracking-[-0.6px] text-ink">
+          Log in
+        </h1>
+        <p className="mt-1 text-sm text-body">Welcome back.</p>
       </div>
 
       <FormError error={error} />
 
-      <div className="flex flex-col gap-1">
-        <label htmlFor="email" className="text-sm font-medium text-zinc-700">
-          Email
-        </label>
-        <input
+      <Field label="Email" htmlFor="email" required>
+        <Input
           id="email"
           type="email"
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-primary focus:outline-none"
         />
-      </div>
+      </Field>
 
-      <div className="flex flex-col gap-1">
-        <label
-          htmlFor="password"
-          className="text-sm font-medium text-zinc-700"
-        >
-          Password
-        </label>
-        <input
+      <Field label="Password" htmlFor="password" required>
+        <Input
           id="password"
           type="password"
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-primary focus:outline-none"
         />
-      </div>
+      </Field>
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="mt-2 rounded-md bg-primary px-3 py-2 text-sm font-medium text-white hover:bg-primary-hover disabled:opacity-50"
-      >
+      <Button type="submit" disabled={pending} className="mt-2 w-full">
         {pending ? "Logging in..." : "Log in"}
-      </button>
+      </Button>
 
-      <p className="text-center text-sm text-zinc-500">
+      <p className="text-center text-sm text-body">
         No account?{" "}
-        <Link href="/signup" className="font-medium text-primary underline">
+        <Link
+          href="/signup"
+          className="font-semibold text-primary-ink underline underline-offset-2"
+        >
           Sign up
         </Link>
       </p>

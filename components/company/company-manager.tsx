@@ -17,9 +17,9 @@ type Company = components["schemas"]["Company"];
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex flex-col gap-1 border-b border-zinc-100 py-3 last:border-0 sm:flex-row sm:items-center sm:gap-4">
-      <span className="w-32 shrink-0 text-sm text-zinc-500">{label}</span>
-      <span className="text-sm text-zinc-900">{value || "—"}</span>
+    <div className="flex flex-col gap-1 border-b border-mute py-3 last:border-0 sm:flex-row sm:items-center sm:gap-4">
+      <span className="w-32 shrink-0 text-sm text-body">{label}</span>
+      <span className="text-sm text-ink">{value || "—"}</span>
     </div>
   );
 }
@@ -80,7 +80,7 @@ export function CompanyManager() {
         }
       />
 
-      <div className="max-w-xl rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
+      <div className="max-w-xl rounded-md border border-mute bg-canvas p-6">
         <Row label="Name" value={company.name} />
         <Row label="Email" value={company.email ?? ""} />
         <Row label="Phone" value={company.phone ?? ""} />

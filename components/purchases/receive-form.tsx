@@ -34,7 +34,7 @@ export function ReceiveForm({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <FormError error={error} />
-      <p className="text-sm text-zinc-500">
+      <p className="text-sm text-body">
         This adds every item on this order to the chosen warehouse&apos;s stock.
       </p>
 

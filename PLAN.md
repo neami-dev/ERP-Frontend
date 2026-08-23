@@ -17,8 +17,26 @@ This file tracks the plan to build the ERP frontend. Check items as they are don
 
 ## Design reference
 
-- Template used for layout ideas: https://dreamserp.dreamstechnologies.com/tailwind/index.html
-- Only copy: sidebar + topbar layout, dashboard cards, data tables.
+**Current design system: `DESIGN-zapier.md`** (in this repo). That file is the
+source of truth for colour, type, radius and component chrome - read it before
+changing any styling.
+
+- Tokens live in `app/globals.css` under `@theme`, named 1:1 with the spec's
+  `colors:` block (`canvas`, `canvas-soft`, `ink`, `ink-mid`, `body`,
+  `body-mid`, `mute`, `primary`, `on-primary`) so any value traces straight
+  back to the spec. Use the token classes (`bg-canvas`, `text-ink`, ...) -
+  never raw `zinc-*` / `bg-white` again.
+- Radius: `rounded-sm` = 6px (inputs), `rounded-md` = 12px (buttons + cards),
+  `rounded-full` (badges + icon chips). These are overridden in `@theme`, so
+  the plain Tailwind names already carry the spec's values.
+- Font: Inter (the spec's own named substitute for its proprietary display
+  face), loaded in `app/layout.tsx`.
+- Three tokens are **derived, not in the spec** - it has no hover state, no
+  destructive colour and no validation colour ("The brand doesn't surface a
+  separate semantic palette"). An ERP needs all three, so `primary-hover`,
+  `danger` and `danger-soft` are mixed to stay in the palette's warm
+  temperature. They are commented as derived in `globals.css`.
+- Earlier reference, now superseded: https://dreamserp.dreamstechnologies.com/tailwind/index.html
 - Do NOT build pages for modules we don't have backend for (HRM, CRM, POS, Finance, Projects, Support).
 
 ## Project setup notes
@@ -387,8 +405,56 @@ Notes:
 - [ ] Roles & permissions, refresh tokens.
 - [ ] Sales side (invoices, quotes) — not built in backend yet.
 
+### Restyle - Zapier design system (after Phase 7)
+
+Re-skinned the whole app onto `DESIGN-zapier.md`. No behaviour, data or API
+call changed - this was purely presentation.
+
+- Token layer added in `app/globals.css` (`@theme`), then every hardcoded
+  `zinc-*` / `bg-white` / stock red class swept out of all 36 component files.
+  A grep for those classes now returns nothing, so there is one source of
+  truth for colour.
+- Font switched Geist -> Inter. Type ladder pulled down from the spec's
+  marketing scale to app scale: the spec's `caption` 14px is the workhorse
+  body/table size, `display-sub-sm` 24px/600/-0.6px is the page title,
+  `button-sm` 14.4px/700 is the button label. Inputs stay at 16px - the spec's
+  `body-sm`, and also the smallest size iOS will not zoom into on focus.
+- Sidebar active row follows the spec's `ex-app-shell-row`: an orange *rail +
+  orange icon* indicator on a cream row, not a filled orange block. That keeps
+  the saturated orange reserved for CTAs, as the spec asks.
+- Main content area is `canvas-soft` cream with `canvas` cards on top - the
+  spec's "Level 2" elevation, where surface contrast replaces a drop shadow.
+  All `shadow-sm` removed.
+- Auth forms were duplicating input markup inline; refactored to use the
+  shared `Field`/`Input`/`Button` primitives so there is only one input style
+  to maintain.
+- **Badges are a deliberate, disclosed deviation.** The spec has no semantic
+  palette on purpose. An ERP still has to make DRAFT vs RECEIVED vs CANCELLED
+  scannable in a list, so the tones separate by *surface weight inside the
+  brand palette* - cream / orange tint / solid ink - instead of adding new
+  hues. Only `danger` adds a colour, mixed warm to stay in temperature.
+  Tone names changed (`green|zinc|blue|red|amber` -> `ink|neutral|primary|
+  danger|mute`), so `BadgeTone` is now exported and all call sites are typed
+  against it.
+- Chart bar uses the brand orange directly: `validate_palette.js "#ff4f00"
+  --mode light` passes all six checks, so unlike the previous palette no
+  substitute value was needed.
+- **Real bug found by testing, fixed:** toasts sat top-right, directly over
+  every page's primary action button (Add.../Confirm order/Receive), and the
+  toast stack intercepted the clicks - a real "Receive" click could not land
+  while a toast was showing. Moved the toaster to bottom-right. Also dropped
+  sonner's `richColors`, which paints success/error green/red and would have
+  broken the spec's "no second chromatic accent" rule; the icon carries
+  success vs error instead.
+- Verified in a real browser end-to-end on a fresh account: signup, empty
+  state, modal, create/edit toasts, full purchase order lifecycle through
+  confirm + receive, badges, dashboard, mobile drawer. Zero console errors on
+  desktop or mobile, and zero horizontal overflow at 375px on all six pages
+  measured. `tsc --noEmit` and `npm run lint` both clean.
+
 ## Current step
 
-All 8 planned phases (0-7) are done. What's left is listed under
-"Later, waiting on backend" above - nothing more to build until the backend
-adds those endpoints, unless the user wants something else.
+All 8 planned phases (0-7) are done and the app is restyled onto
+`DESIGN-zapier.md`. What's left is listed under "Later, waiting on backend"
+above - nothing more to build until the backend adds those endpoints, unless
+the user wants something else.

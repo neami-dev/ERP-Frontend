@@ -1,14 +1,11 @@
 type BarDatum = { label: string; value: number };
 
-// Single-hue sequential bars (validated: node scripts/validate_palette.js
-// "#0d9488" --mode light - all checks pass). One series, so no legend is
-// needed - the card title says what's plotted. Pure CSS hover/focus, no
-// client JS needed for the interaction.
-// Note: the app's primary color (see app/globals.css --color-primary) is
-// #0f766e, taken directly from the Dreams ERP reference - but that exact
-// value is too desaturated to pass the chart's chroma-floor check, so the
-// chart uses the closest teal that still reads as data, not gray.
-const BAR_COLOR = "#0d9488";
+// Single-hue bars in the brand accent (validated: node
+// scripts/validate_palette.js "#ff4f00" --mode light - all six checks pass, so
+// unlike the previous palette no substitute value is needed here). One series,
+// so no legend - the card title says what's plotted, and every bar is directly
+// labelled. Pure CSS hover/focus, no client JS for the interaction.
+const BAR_COLOR = "#ff4f00";
 
 export function HorizontalBarChart({
   title,
@@ -22,13 +19,13 @@ export function HorizontalBarChart({
   const max = Math.max(1, ...data.map((d) => d.value));
 
   return (
-    <div className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
-      <h3 className="text-sm font-medium text-zinc-700">{title}</h3>
-      {caption && <p className="text-xs text-zinc-400">{caption}</p>}
-      <div className="mt-3 flex flex-col gap-2">
+    <div className="rounded-md border border-mute bg-canvas p-6">
+      <h3 className="text-base font-semibold text-ink">{title}</h3>
+      {caption && <p className="mt-0.5 text-xs text-body-mid">{caption}</p>}
+      <div className="mt-4 flex flex-col gap-2.5">
         {data.map((d) => (
           <div key={d.label} className="flex items-center gap-3">
-            <span className="w-28 shrink-0 truncate text-sm text-zinc-500">
+            <span className="w-28 shrink-0 truncate text-sm text-body">
               {d.label}
             </span>
             <div className="h-[18px] min-w-0 flex-1">
@@ -44,7 +41,7 @@ export function HorizontalBarChart({
                 tabIndex={0}
               />
             </div>
-            <span className="w-8 shrink-0 text-right text-sm font-medium tabular-nums text-zinc-900">
+            <span className="w-8 shrink-0 text-right text-sm font-semibold tabular-nums text-ink">
               {d.value}
             </span>
           </div>

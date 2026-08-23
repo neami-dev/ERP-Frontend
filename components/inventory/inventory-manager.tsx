@@ -169,18 +169,18 @@ export function InventoryManager() {
             <TableBody>
               {items.map((inv) => (
                 <Tr key={inv.id}>
-                  <Td className="font-medium text-zinc-900">
+                  <Td className="font-medium text-ink">
                     {inv.product?.name ?? "—"}
                   </Td>
-                  <Td className="text-zinc-500">
+                  <Td className="text-body">
                     {inv.warehouse?.name ?? "—"}
                   </Td>
-                  <Td className="text-zinc-500">{inv.quantityOnHand}</Td>
-                  <Td className="text-zinc-500">{inv.quantityReserved}</Td>
-                  <Td className="text-zinc-500">
+                  <Td className="text-body">{inv.quantityOnHand}</Td>
+                  <Td className="text-body">{inv.quantityReserved}</Td>
+                  <Td className="text-body">
                     {inv.quantityOnHand - inv.quantityReserved}
                   </Td>
-                  <Td className="text-zinc-500">
+                  <Td className="text-body">
                     {formatDate(inv.updatedAt)}
                   </Td>
                   <Td>
@@ -188,7 +188,7 @@ export function InventoryManager() {
                       <button
                         type="button"
                         onClick={() => setModal({ edit: inv })}
-                        className="text-zinc-400 hover:text-zinc-700"
+                        className="text-body-mid hover:text-ink-mid"
                         aria-label={`Edit inventory for ${inv.product?.name}`}
                       >
                         <Pencil className="h-4 w-4" />
@@ -196,7 +196,7 @@ export function InventoryManager() {
                       <button
                         type="button"
                         onClick={() => handleDelete(inv)}
-                        className="text-zinc-400 hover:text-red-600"
+                        className="text-body-mid hover:text-danger"
                         aria-label={`Delete inventory for ${inv.product?.name}`}
                       >
                         <Trash2 className="h-4 w-4" />

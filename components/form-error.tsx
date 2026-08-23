@@ -6,7 +6,7 @@ export function FormError({ error }: { error: unknown }) {
   const details = (error as Partial<ApiErrorShape>)?.details;
 
   return (
-    <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+    <div className="rounded-sm border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-danger">
       <p>{getErrorMessage(error)}</p>
       {Array.isArray(details) && details.length > 0 && (
         <ul className="mt-1 list-inside list-disc">

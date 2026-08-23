@@ -1,31 +1,50 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-  /* Design reference: https://dreamserp.dreamstechnologies.com/tailwind/index.html
-     (see PLAN.md) - primary accent + page background pulled straight from
-     that theme's own --color-primary / --color-light CSS variables. */
-  --primary: #0f766e;
-  --primary-hover: #0c6760;
-  --page: #f8f9fa;
+/* Design system: DESIGN-zapier.md (warm-cream canvas, coffee ink, one orange
+   accent). Token names mirror that file's `colors:` block 1:1, so a value can
+   be traced straight back to the spec. */
+@theme {
+  --color-canvas: #fffefb;
+  --color-canvas-soft: #f8f4f0;
+  --color-ink: #201515;
+  --color-ink-soft: #2f2a26;
+  --color-ink-mid: #36342e;
+  --color-body: #605d52;
+  --color-body-mid: #939084;
+  --color-mute: #c5c0b1;
+  --color-primary: #ff4f00;
+  --color-on-primary: #fffefb;
+
+  /* Derived, not in the spec. The system gives no hover state, no destructive
+     colour and no validation colour (its own note: "The brand doesn't surface
+     a separate semantic palette"). An ERP needs all three, so they are mixed
+     to stay in the palette's warm temperature rather than pulled from a stock
+     cool-grey/red ramp. */
+  --color-primary-hover: #e64700;
+  --color-primary-soft: #ffe9df;
+  --color-primary-ink: #a83500;
+  --color-danger: #c0341b;
+  --color-danger-hover: #a32b16;
+  --color-danger-soft: #fbeae6;
+
+  /* DESIGN-zapier.md `rounded:` — 6px inputs, 12px buttons + cards. */
+  --radius-sm: 6px;
+  --radius-md: 12px;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-primary: var(--primary);
-  --color-primary-hover: var(--primary-hover);
-  --color-page: var(--page);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-/* No dark theme yet: the UI is only styled for light mode (Phase 7 note).
-   Following the OS/browser dark scheme here would turn body text near-white
-   while most elements keep light backgrounds, making text invisible. */
+/* No dark theme: the UI is only styled for light mode. Following the OS dark
+   scheme here would turn body text near-white while surfaces stay cream. */
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  background: var(--color-canvas);
+  color: var(--color-body);
+  font-family: var(--font-sans);
+  /* The spec's body sizes (18px/16px) are marketing scale. This is a dense
+     admin UI, so the ladder starts at the spec's `caption` 14px instead. */
+  font-size: 14px;
+  line-height: 1.5;
 }

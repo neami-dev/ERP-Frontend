@@ -5,8 +5,12 @@ import type {
   ReactNode,
 } from "react";
 
+// DESIGN-zapier.md `text-input`: canvas fill, 1px solid ink border,
+// `rounded.sm` 6px. Text stays at 16px (the spec's `body-sm`) rather than the
+// 14px used elsewhere - it is the smallest size iOS will not zoom into on
+// focus, so it is both on-spec and better on a phone.
 const inputClasses =
-  "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-primary focus:outline-none disabled:bg-zinc-50 disabled:text-zinc-400";
+  "w-full rounded-sm border border-ink bg-canvas px-4 py-3 text-base text-ink placeholder:text-body-mid focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:bg-canvas-soft disabled:text-body-mid";
 
 export function Field({
   label,
@@ -20,10 +24,10 @@ export function Field({
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={htmlFor} className="text-sm font-medium text-zinc-700">
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={htmlFor} className="text-sm font-semibold text-ink">
         {label}
-        {required && <span className="text-red-500"> *</span>}
+        {required && <span className="text-primary"> *</span>}
       </label>
       {children}
     </div>
