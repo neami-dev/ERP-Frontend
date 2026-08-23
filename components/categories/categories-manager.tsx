@@ -149,13 +149,13 @@ export function CategoriesManager() {
             <TableBody>
               {items.map((category) => (
                 <Tr key={category.id}>
-                  <Td className="font-medium text-zinc-900">
+                  <Td className="font-medium text-ink">
                     {category.name}
                   </Td>
-                  <Td className="text-zinc-500">
+                  <Td className="text-body">
                     {category.description || "—"}
                   </Td>
-                  <Td className="text-zinc-500">
+                  <Td className="text-body">
                     {category.parent?.name ?? "—"}
                   </Td>
                   <Td>
@@ -163,7 +163,7 @@ export function CategoriesManager() {
                       <button
                         type="button"
                         onClick={() => setModal({ edit: category })}
-                        className="text-zinc-400 hover:text-zinc-700"
+                        className="text-body-mid hover:text-ink-mid"
                         aria-label={`Edit ${category.name}`}
                       >
                         <Pencil className="h-4 w-4" />
@@ -171,7 +171,7 @@ export function CategoriesManager() {
                       <button
                         type="button"
                         onClick={() => handleDelete(category)}
-                        className="text-zinc-400 hover:text-red-600"
+                        className="text-body-mid hover:text-danger"
                         aria-label={`Delete ${category.name}`}
                       >
                         <Trash2 className="h-4 w-4" />

@@ -18,7 +18,7 @@ import {
 import { EmptyState } from "@/components/ui/empty-state";
 import { LoadingState } from "@/components/ui/loading-state";
 import { Pagination } from "@/components/ui/pagination";
-import { Badge } from "@/components/ui/badge";
+import { Badge, type BadgeTone } from "@/components/ui/badge";
 import { Select } from "@/components/ui/field";
 
 type StockMovement = components["schemas"]["StockMovement"];
@@ -26,12 +26,12 @@ type MovementType = StockMovement["type"];
 
 const LIMIT = 10;
 
-const TYPE_TONE: Record<MovementType, "green" | "red" | "blue" | "zinc" | "amber"> = {
-  IN: "green",
-  OUT: "red",
-  RESERVE: "blue",
-  RELEASE: "zinc",
-  ADJUSTMENT: "amber",
+const TYPE_TONE: Record<MovementType, BadgeTone> = {
+  IN: "ink",
+  OUT: "danger",
+  RESERVE: "primary",
+  RELEASE: "neutral",
+  ADJUSTMENT: "mute",
 };
 
 function formatDateTime(iso: string) {
@@ -76,7 +76,7 @@ export function StockMovementsManager() {
       <PageHeader title="Stock Movements" />
 
       <div className="mb-4 flex items-center gap-2">
-        <label htmlFor="type-filter" className="text-sm text-zinc-500">
+        <label htmlFor="type-filter" className="text-sm text-body">
           Type
         </label>
         <Select
@@ -121,33 +121,33 @@ export function StockMovementsManager() {
             <TableBody>
               {items.map((m) => (
                 <Tr key={m.id}>
-                  <Td className="whitespace-nowrap text-zinc-500">
+                  <Td className="whitespace-nowrap text-body">
                     {formatDateTime(m.createdAt)}
                   </Td>
-                  <Td className="font-medium text-zinc-900">
+                  <Td className="font-medium text-ink">
                     {m.product?.name ?? "—"}
                   </Td>
-                  <Td className="text-zinc-500">
+                  <Td className="text-body">
                     {m.warehouse?.name ?? "—"}
                   </Td>
                   <Td>
                     <Badge tone={TYPE_TONE[m.type]}>{m.type}</Badge>
                   </Td>
-                  <Td className="text-zinc-500">{m.quantity}</Td>
-                  <Td className="text-zinc-500">
+                  <Td className="text-body">{m.quantity}</Td>
+                  <Td className="text-body">
                     {m.unitCost != null ? m.unitCost.toFixed(2) : "—"}
                   </Td>
-                  <Td className="text-zinc-500">
+                  <Td className="text-body">
                     <div className="flex flex-col">
                       <span>{m.referenceType}</span>
                       {m.referenceId && (
-                        <span className="font-mono text-xs text-zinc-400">
+                        <span className="font-mono text-xs text-body-mid">
                           {m.referenceId.slice(0, 8)}
                         </span>
                       )}
                     </div>
                   </Td>
-                  <Td className="max-w-xs truncate text-zinc-500">
+                  <Td className="max-w-xs truncate text-body">
                     {m.notes || "—"}
                   </Td>
                 </Tr>

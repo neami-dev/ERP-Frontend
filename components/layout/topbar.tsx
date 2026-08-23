@@ -4,24 +4,25 @@ import { SignOut as LogOut } from "@phosphor-icons/react";
 import { useAuth } from "@/lib/auth/auth-context";
 import { MobileNav } from "./mobile-nav";
 
+// DESIGN-zapier.md `nav-bar`: canvas background, ink text.
 export function Topbar() {
   const { user, logout } = useAuth();
 
   return (
-    <header className="flex h-14 items-center justify-between border-b border-zinc-200 bg-white px-4">
-      <div className="flex items-center gap-2">
+    <header className="flex h-16 items-center justify-between border-b border-mute bg-canvas px-4 sm:px-6">
+      <div className="flex min-w-0 items-center gap-2">
         <MobileNav />
-        <span className="text-sm font-medium text-zinc-900">
+        <span className="truncate text-sm font-semibold text-ink">
           {user?.companyName ?? ""}
         </span>
       </div>
-      <div className="flex items-center gap-3">
-        <span className="text-sm text-zinc-600">
+      <div className="flex shrink-0 items-center gap-3">
+        <span className="hidden text-sm text-body sm:inline">
           {user?.firstName} {user?.lastName}
         </span>
         <button
           onClick={logout}
-          className="flex items-center gap-1 rounded-md px-2 py-1 text-sm text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
+          className="flex items-center gap-1.5 rounded-sm px-2.5 py-1.5 text-sm font-medium text-body transition-colors hover:bg-canvas-soft hover:text-ink"
         >
           <LogOut className="h-4 w-4" />
           Log out

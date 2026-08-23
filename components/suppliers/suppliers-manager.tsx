@@ -135,18 +135,18 @@ export function SuppliersManager() {
                   <Td>
                     <div className="flex items-center gap-3">
                       <Avatar name={supplier.name} />
-                      <span className="font-medium text-zinc-900">
+                      <span className="font-medium text-ink">
                         {supplier.name}
                       </span>
                     </div>
                   </Td>
-                  <Td className="text-zinc-500">{supplier.email}</Td>
-                  <Td className="text-zinc-500">{supplier.phone}</Td>
-                  <Td className="max-w-xs truncate text-zinc-500">
+                  <Td className="text-body">{supplier.email}</Td>
+                  <Td className="text-body">{supplier.phone}</Td>
+                  <Td className="max-w-xs truncate text-body">
                     {supplier.address}
                   </Td>
                   <Td>
-                    <Badge tone={supplier.isActive ? "green" : "zinc"}>
+                    <Badge tone={supplier.isActive ? "ink" : "neutral"}>
                       {supplier.isActive ? "Active" : "Inactive"}
                     </Badge>
                   </Td>
@@ -155,7 +155,7 @@ export function SuppliersManager() {
                       <button
                         type="button"
                         onClick={() => setModal({ edit: supplier })}
-                        className="text-zinc-400 hover:text-zinc-700"
+                        className="text-body-mid hover:text-ink-mid"
                         aria-label={`Edit ${supplier.name}`}
                       >
                         <Pencil className="h-4 w-4" />
@@ -163,7 +163,7 @@ export function SuppliersManager() {
                       <button
                         type="button"
                         onClick={() => handleDelete(supplier)}
-                        className="text-zinc-400 hover:text-red-600"
+                        className="text-body-mid hover:text-danger"
                         aria-label={`Delete ${supplier.name}`}
                       >
                         <Trash2 className="h-4 w-4" />

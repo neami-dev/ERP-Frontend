@@ -145,12 +145,12 @@ export function PurchasesManager() {
                   <Td>
                     <Link
                       href={`/purchases/${order.id}`}
-                      className="font-medium text-zinc-900 underline-offset-2 hover:underline"
+                      className="font-medium text-ink underline-offset-2 hover:underline"
                     >
                       {order.orderNumber}
                     </Link>
                   </Td>
-                  <Td className="text-zinc-500">
+                  <Td className="text-body">
                     {order.supplier?.name ?? "—"}
                   </Td>
                   <Td>
@@ -158,8 +158,8 @@ export function PurchasesManager() {
                       {order.status}
                     </Badge>
                   </Td>
-                  <Td className="text-zinc-500">{order.orderDate}</Td>
-                  <Td className="text-zinc-500">
+                  <Td className="text-body">{order.orderDate}</Td>
+                  <Td className="text-body">
                     {order.expectedDate ?? "—"}
                   </Td>
                   <Td>
@@ -168,7 +168,7 @@ export function PurchasesManager() {
                         <>
                           <Link
                             href={`/purchases/${order.id}`}
-                            className="text-zinc-400 hover:text-zinc-700"
+                            className="text-body-mid hover:text-ink-mid"
                             aria-label={`Edit ${order.orderNumber}`}
                           >
                             <Pencil className="h-4 w-4" />
@@ -176,7 +176,7 @@ export function PurchasesManager() {
                           <button
                             type="button"
                             onClick={() => handleDelete(order)}
-                            className="text-zinc-400 hover:text-red-600"
+                            className="text-body-mid hover:text-danger"
                             aria-label={`Delete ${order.orderNumber}`}
                           >
                             <Trash2 className="h-4 w-4" />

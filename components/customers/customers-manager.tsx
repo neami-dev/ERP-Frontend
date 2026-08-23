@@ -135,18 +135,18 @@ export function CustomersManager() {
                   <Td>
                     <div className="flex items-center gap-3">
                       <Avatar name={customer.name} />
-                      <span className="font-medium text-zinc-900">
+                      <span className="font-medium text-ink">
                         {customer.name}
                       </span>
                     </div>
                   </Td>
-                  <Td className="text-zinc-500">{customer.email}</Td>
-                  <Td className="text-zinc-500">{customer.phone}</Td>
-                  <Td className="max-w-xs truncate text-zinc-500">
+                  <Td className="text-body">{customer.email}</Td>
+                  <Td className="text-body">{customer.phone}</Td>
+                  <Td className="max-w-xs truncate text-body">
                     {customer.address}
                   </Td>
                   <Td>
-                    <Badge tone={customer.isActive ? "green" : "zinc"}>
+                    <Badge tone={customer.isActive ? "ink" : "neutral"}>
                       {customer.isActive ? "Active" : "Inactive"}
                     </Badge>
                   </Td>
@@ -155,7 +155,7 @@ export function CustomersManager() {
                       <button
                         type="button"
                         onClick={() => setModal({ edit: customer })}
-                        className="text-zinc-400 hover:text-zinc-700"
+                        className="text-body-mid hover:text-ink-mid"
                         aria-label={`Edit ${customer.name}`}
                       >
                         <Pencil className="h-4 w-4" />
@@ -163,7 +163,7 @@ export function CustomersManager() {
                       <button
                         type="button"
                         onClick={() => handleDelete(customer)}
-                        className="text-zinc-400 hover:text-red-600"
+                        className="text-body-mid hover:text-danger"
                         aria-label={`Delete ${customer.name}`}
                       >
                         <Trash2 className="h-4 w-4" />

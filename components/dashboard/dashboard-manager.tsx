@@ -95,7 +95,9 @@ export function DashboardManager() {
 
   return (
     <div>
-      <h1 className="mb-6 text-xl font-bold text-zinc-900">Dashboard</h1>
+      <h1 className="mb-6 text-2xl font-semibold tracking-[-0.6px] text-ink">
+        Dashboard
+      </h1>
 
       {!stats ? null : (
         <>

@@ -4,6 +4,8 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth/auth-context";
 import { FormError } from "@/components/form-error";
+import { Field, Input } from "@/components/ui/field";
+import { Button } from "@/components/ui/button";
 
 export function SignupForm() {
   const { signup } = useAuth();
@@ -37,113 +39,82 @@ export function SignupForm() {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div>
-        <h1 className="text-lg font-semibold text-zinc-900">
+        <h1 className="text-2xl font-semibold tracking-[-0.6px] text-ink">
           Create your company
         </h1>
-        <p className="text-sm text-zinc-500">
+        <p className="mt-1 text-sm text-body">
           This creates a new company and your first user.
         </p>
       </div>
 
       <FormError error={error} />
 
-      <div className="flex flex-col gap-1">
-        <label
-          htmlFor="companyName"
-          className="text-sm font-medium text-zinc-700"
-        >
-          Company name
-        </label>
-        <input
+      <Field label="Company name" htmlFor="companyName" required>
+        <Input
           id="companyName"
           required
           maxLength={150}
           value={companyName}
           onChange={(e) => setCompanyName(e.target.value)}
-          className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-primary focus:outline-none"
         />
-      </div>
+      </Field>
 
-      <div className="grid grid-cols-2 gap-3">
-        <div className="flex flex-col gap-1">
-          <label
-            htmlFor="firstName"
-            className="text-sm font-medium text-zinc-700"
-          >
-            First name
-          </label>
-          <input
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Field label="First name" htmlFor="firstName" required>
+          <Input
             id="firstName"
             required
             maxLength={100}
             value={firstName}
             onChange={(e) => setFirstName(e.target.value)}
-            className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-primary focus:outline-none"
           />
-        </div>
-        <div className="flex flex-col gap-1">
-          <label
-            htmlFor="lastName"
-            className="text-sm font-medium text-zinc-700"
-          >
-            Last name
-          </label>
-          <input
+        </Field>
+        <Field label="Last name" htmlFor="lastName">
+          <Input
             id="lastName"
             maxLength={100}
             value={lastName}
             onChange={(e) => setLastName(e.target.value)}
-            className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-primary focus:outline-none"
           />
-        </div>
+        </Field>
       </div>
 
-      <div className="flex flex-col gap-1">
-        <label htmlFor="email" className="text-sm font-medium text-zinc-700">
-          Email
-        </label>
-        <input
+      <Field label="Email" htmlFor="email" required>
+        <Input
           id="email"
           type="email"
           required
           maxLength={255}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-primary focus:outline-none"
         />
+      </Field>
+
+      <div>
+        <Field label="Password" htmlFor="password" required>
+          <Input
+            id="password"
+            type="password"
+            required
+            minLength={8}
+            maxLength={72}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </Field>
+        <p className="mt-1.5 text-xs text-body-mid">At least 8 characters.</p>
       </div>
 
-      <div className="flex flex-col gap-1">
-        <label
-          htmlFor="password"
-          className="text-sm font-medium text-zinc-700"
-        >
-          Password
-        </label>
-        <input
-          id="password"
-          type="password"
-          required
-          minLength={8}
-          maxLength={72}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-primary focus:outline-none"
-        />
-        <p className="text-xs text-zinc-400">At least 8 characters.</p>
-      </div>
-
-      <button
-        type="submit"
-        disabled={pending}
-        className="mt-2 rounded-md bg-primary px-3 py-2 text-sm font-medium text-white hover:bg-primary-hover disabled:opacity-50"
-      >
+      <Button type="submit" disabled={pending} className="mt-2 w-full">
         {pending ? "Creating..." : "Create company"}
-      </button>
+      </Button>
 
-      <p className="text-center text-sm text-zinc-500">
+      <p className="text-center text-sm text-body">
         Already have an account?{" "}
-        <Link href="/login" className="font-medium text-primary underline">
+        <Link
+          href="/login"
+          className="font-semibold text-primary-ink underline underline-offset-2"
+        >
           Log in
         </Link>
       </p>

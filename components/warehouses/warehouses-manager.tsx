@@ -140,15 +140,15 @@ export function WarehousesManager() {
                   <Td>
                     <div className="flex items-center gap-3">
                       <Avatar name={warehouse.name} />
-                      <span className="font-medium text-zinc-900">
+                      <span className="font-medium text-ink">
                         {warehouse.name}
                       </span>
                     </div>
                   </Td>
-                  <Td className="max-w-xs truncate text-zinc-500">
+                  <Td className="max-w-xs truncate text-body">
                     {warehouse.address}
                   </Td>
-                  <Td className="text-zinc-500">
+                  <Td className="text-body">
                     {formatDate(warehouse.createdAt)}
                   </Td>
                   <Td>
@@ -156,7 +156,7 @@ export function WarehousesManager() {
                       <button
                         type="button"
                         onClick={() => setModal({ edit: warehouse })}
-                        className="text-zinc-400 hover:text-zinc-700"
+                        className="text-body-mid hover:text-ink-mid"
                         aria-label={`Edit ${warehouse.name}`}
                       >
                         <Pencil className="h-4 w-4" />
@@ -164,7 +164,7 @@ export function WarehousesManager() {
                       <button
                         type="button"
                         onClick={() => handleDelete(warehouse)}
-                        className="text-zinc-400 hover:text-red-600"
+                        className="text-body-mid hover:text-danger"
                         aria-label={`Delete ${warehouse.name}`}
                       >
                         <Trash2 className="h-4 w-4" />

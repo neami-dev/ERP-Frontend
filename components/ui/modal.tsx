@@ -20,23 +20,28 @@ export function Modal({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [onClose]);
 
+  // Overlay is the brand ink at low alpha, not neutral black - the spec's
+  // whole point is that even the darks carry warmth.
   return (
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 px-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 px-4"
       onClick={onClose}
     >
+      {/* DESIGN-zapier.md `ex-modal-card`: canvas surface, 12px, 24px padding. */}
       <div
-        className="w-full max-w-md rounded-lg bg-white p-6 shadow-lg"
+        className="w-full max-w-md rounded-md bg-canvas p-6 shadow-lg"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-zinc-900">{title}</h2>
+        <div className="mb-5 flex items-center justify-between">
+          <h2 className="text-xl font-semibold tracking-[-0.5px] text-ink">
+            {title}
+          </h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600"
+            className="rounded-sm p-1 text-body-mid hover:bg-canvas-soft hover:text-ink"
             aria-label="Close"
           >
             <X className="h-4 w-4" />

@@ -245,7 +245,7 @@ export function PurchaseDetail({ id }: { id: string }) {
     <div>
       <Link
         href="/purchases"
-        className="mb-4 inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-700"
+        className="mb-4 inline-flex items-center gap-1 text-sm text-body hover:text-ink-mid"
       >
         <ArrowLeft className="h-4 w-4" />
         Back to purchases
@@ -254,12 +254,12 @@ export function PurchaseDetail({ id }: { id: string }) {
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-xl font-semibold text-zinc-900">
+            <h1 className="text-2xl font-semibold tracking-[-0.6px] text-ink">
               {order.orderNumber}
             </h1>
             <Badge tone={STATUS_TONE[order.status]}>{order.status}</Badge>
           </div>
-          <p className="mt-1 text-sm text-zinc-500">
+          <p className="mt-1 text-sm text-body">
             {order.supplier?.name} &middot; ordered {order.orderDate}
             {order.expectedDate && <> &middot; expected {order.expectedDate}</>}
           </p>
@@ -301,13 +301,13 @@ export function PurchaseDetail({ id }: { id: string }) {
       </div>
 
       {order.notes && (
-        <p className="mb-6 rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-600">
+        <p className="mb-6 rounded-md border border-mute bg-canvas px-3 py-2 text-sm text-body">
           {order.notes}
         </p>
       )}
 
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-sm font-medium text-zinc-700">Items</h2>
+        <h2 className="text-base font-semibold text-ink">Items</h2>
         {isDraft && (
           <Button variant="secondary" onClick={() => setModal("add-item")}>
             <Plus className="h-4 w-4" />
@@ -335,14 +335,14 @@ export function PurchaseDetail({ id }: { id: string }) {
             <TableBody>
               {order.items.map((item) => (
                 <Tr key={item.id}>
-                  <Td className="font-medium text-zinc-900">
+                  <Td className="font-medium text-ink">
                     {item.product?.name ?? "—"}
                   </Td>
-                  <Td className="text-zinc-500">{item.quantity}</Td>
-                  <Td className="text-zinc-500">
+                  <Td className="text-body">{item.quantity}</Td>
+                  <Td className="text-body">
                     {formatMoney(item.unitCost)}
                   </Td>
-                  <Td className="text-zinc-500">
+                  <Td className="text-body">
                     {formatMoney(item.quantity * item.unitCost)}
                   </Td>
                   {isDraft && (
@@ -351,7 +351,7 @@ export function PurchaseDetail({ id }: { id: string }) {
                         <button
                           type="button"
                           onClick={() => setModal({ editItem: item })}
-                          className="text-zinc-400 hover:text-zinc-700"
+                          className="text-body-mid hover:text-ink-mid"
                           aria-label={`Edit ${item.product?.name}`}
                         >
                           <Pencil className="h-4 w-4" />
@@ -359,7 +359,7 @@ export function PurchaseDetail({ id }: { id: string }) {
                         <button
                           type="button"
                           onClick={() => handleRemoveItem(item)}
-                          className="text-zinc-400 hover:text-red-600"
+                          className="text-body-mid hover:text-danger"
                           aria-label={`Remove ${item.product?.name}`}
                         >
                           <Trash2 className="h-4 w-4" />
@@ -373,9 +373,9 @@ export function PurchaseDetail({ id }: { id: string }) {
           </Table>
         )}
         {order.items.length > 0 && (
-          <div className="flex justify-end border-t border-zinc-200 px-4 py-3 text-sm">
-            <span className="text-zinc-500">Total&nbsp;</span>
-            <span className="font-medium text-zinc-900">
+          <div className="flex justify-end border-t border-mute px-4 py-3 text-sm">
+            <span className="text-body">Total&nbsp;</span>
+            <span className="font-medium text-ink">
               {formatMoney(total)}
             </span>
           </div>

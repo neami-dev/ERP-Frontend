@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { List as Menu, X } from "@phosphor-icons/react";
 import { NavLinks } from "./nav-links";
+import { Wordmark } from "./wordmark";
 
 export function MobileNav() {
   const [open, setOpen] = useState(false);
@@ -12,7 +13,7 @@ export function MobileNav() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="rounded-md p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 md:hidden"
+        className="rounded-sm p-1.5 text-body hover:bg-canvas-soft hover:text-ink md:hidden"
         aria-label="Open menu"
       >
         <Menu className="h-5 w-5" />
@@ -21,16 +22,16 @@ export function MobileNav() {
       {open && (
         <div className="fixed inset-0 z-50 md:hidden">
           <div
-            className="absolute inset-0 bg-black/30"
+            className="absolute inset-0 bg-ink/40"
             onClick={() => setOpen(false)}
           />
-          <div className="absolute inset-y-0 left-0 flex w-64 flex-col bg-white shadow-lg">
-            <div className="flex h-14 items-center justify-between border-b border-zinc-200 px-4">
-              <span className="text-lg font-semibold text-zinc-900">ERP</span>
+          <div className="absolute inset-y-0 left-0 flex w-64 flex-col bg-canvas shadow-lg">
+            <div className="flex h-16 items-center justify-between border-b border-mute px-5">
+              <Wordmark />
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="rounded-md p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600"
+                className="rounded-sm p-1 text-body-mid hover:bg-canvas-soft hover:text-ink"
                 aria-label="Close menu"
               >
                 <X className="h-4 w-4" />

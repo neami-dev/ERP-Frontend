@@ -31,7 +31,12 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar />
-        <main className="min-w-0 flex-1 bg-page p-6">{children}</main>
+        {/* Main area takes the spec's canvas-soft cream so the canvas cards
+            sitting on it read as raised - the spec's "Level 2" elevation,
+            where surface contrast replaces a shadow. */}
+        <main className="min-w-0 flex-1 bg-canvas-soft p-4 sm:p-6">
+          {children}
+        </main>
       </div>
     </div>
   );

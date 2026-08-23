@@ -1,5 +1,6 @@
 import type { Icon as IconType } from "@phosphor-icons/react";
 
+// DESIGN-zapier.md `ex-empty-state-card`: canvas-soft frame, 12px, 48px padding.
 export function EmptyState({
   icon: Icon,
   title,
@@ -10,10 +11,10 @@ export function EmptyState({
   description: string;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-2 py-16 text-center">
-      <Icon className="h-8 w-8 text-zinc-300" />
-      <p className="text-sm font-medium text-zinc-700">{title}</p>
-      <p className="max-w-xs text-sm text-zinc-400">{description}</p>
+    <div className="m-4 flex flex-col items-center justify-center gap-2 rounded-md bg-canvas-soft px-6 py-12 text-center">
+      <Icon className="h-8 w-8 text-mute" />
+      <p className="text-base font-semibold text-ink">{title}</p>
+      <p className="max-w-xs text-sm text-body">{description}</p>
     </div>
   );
 }
