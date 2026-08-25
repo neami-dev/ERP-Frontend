@@ -3,6 +3,7 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
@@ -35,18 +36,6 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-// The signup response includes the new company's name, but login doesn't
-// (the backend only returns it "where the company was just created").
-// Fetch it once so the topbar has something to show after a normal login.
-async function withCompanyName(user: AuthUser): Promise<AuthUser> {
-  if (user.companyName) return user;
-  const { data } = await api.GET("/companies/me");
-  if (!data?.name) return user;
-  const updated = { ...user, companyName: data.name };
-  setStoredUser(updated);
-  return updated;
-}
-
 export function AuthProvider({ children }: { children: ReactNode }) {
   const user = useSyncExternalStore(
     subscribeUser,
@@ -54,6 +43,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     getUserServerSnapshot,
   );
   const router = useRouter();
+
+  // A role reassignment or a name/company change made elsewhere only shows up
+  // here once we ask again - `GET /auth/profile` needs no permission beyond
+  // being logged in, so this is safe to run for every user on every load.
+  useEffect(() => {
+    if (!user) return;
+    api.GET("/auth/profile").then(({ data }) => {
+      if (data) setStoredUser(data);
+    });
+    // Only ever needs to run once per login, not on every `user` update this
+    // effect itself causes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function login(email: string, password: string) {
     const { data, error } = await api.POST("/auth/login", {
@@ -64,7 +66,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setToken(data.access_token);
     setStoredUser(data.user);
     router.push("/");
-    withCompanyName(data.user).then(setStoredUser);
   }
 
   async function signup(input: SignupInput) {

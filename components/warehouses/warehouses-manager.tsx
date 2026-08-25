@@ -3,13 +3,14 @@
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import {
+  LockKey,
   PencilSimple as Pencil,
   Plus,
   Trash as Trash2,
   Warehouse as WarehouseIcon,
 } from "@phosphor-icons/react";
 import { api } from "@/lib/api/client";
-import { getErrorMessage } from "@/lib/api/error";
+import { getErrorMessage, isForbidden } from "@/lib/api/error";
 import { paginationQuery } from "@/lib/api/pagination";
 import type { components } from "@/lib/api/types";
 import { PageHeader } from "@/components/ui/page-header";
@@ -48,13 +49,14 @@ export function WarehousesManager() {
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
   const [isLoading, startLoad] = useTransition();
+  const [forbidden, setForbidden] = useState(false);
   const [modal, setModal] = useState<null | "create" | { edit: Warehouse }>(
     null,
   );
 
   const load = useCallback(() => {
     startLoad(async () => {
-      const { data } = await api.GET("/warehouses", {
+      const { data, error } = await api.GET("/warehouses", {
         params: { query: paginationQuery(page, LIMIT) },
       });
       if (data) {
@@ -62,6 +64,7 @@ export function WarehousesManager() {
         setTotal(data.meta.total);
         setTotalPages(data.meta.totalPages);
       }
+      setForbidden(isForbidden(error));
     });
   }, [page, startLoad]);
 
@@ -120,6 +123,12 @@ export function WarehousesManager() {
       <TableCard>
         {isLoading && items.length === 0 ? (
           <LoadingState />
+        ) : forbidden ? (
+          <EmptyState
+            icon={LockKey}
+            title="Access restricted"
+            description="You don't have permission to view this."
+          />
         ) : items.length === 0 ? (
           <EmptyState
             icon={WarehouseIcon}

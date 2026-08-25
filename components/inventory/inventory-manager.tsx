@@ -4,12 +4,13 @@ import { useCallback, useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import {
   Stack as Boxes,
+  LockKey,
   PencilSimple as Pencil,
   Plus,
   Trash as Trash2,
 } from "@phosphor-icons/react";
 import { api } from "@/lib/api/client";
-import { getErrorMessage } from "@/lib/api/error";
+import { getErrorMessage, isForbidden } from "@/lib/api/error";
 import { paginationQuery } from "@/lib/api/pagination";
 import type { components } from "@/lib/api/types";
 import { PageHeader } from "@/components/ui/page-header";
@@ -49,6 +50,7 @@ export function InventoryManager() {
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
   const [isLoading, startLoad] = useTransition();
+  const [forbidden, setForbidden] = useState(false);
   const [productOptions, setProductOptions] = useState<Product[]>([]);
   const [warehouseOptions, setWarehouseOptions] = useState<Warehouse[]>([]);
   const [modal, setModal] = useState<null | "create" | { edit: Inventory }>(
@@ -57,7 +59,7 @@ export function InventoryManager() {
 
   const load = useCallback(() => {
     startLoad(async () => {
-      const { data } = await api.GET("/inventories", {
+      const { data, error } = await api.GET("/inventories", {
         params: { query: paginationQuery(page, LIMIT) },
       });
       if (data) {
@@ -65,6 +67,7 @@ export function InventoryManager() {
         setTotal(data.meta.total);
         setTotalPages(data.meta.totalPages);
       }
+      setForbidden(isForbidden(error));
     });
   }, [page, startLoad]);
 
@@ -87,32 +90,49 @@ export function InventoryManager() {
       });
   }, [modal]);
 
+  // `POST /inventories` and `PATCH /inventories/:id` are gone - both wrote a
+  // quantity straight into the stock table with no audit record and no row
+  // lock. A stock movement of type ADJUSTMENT does the same job (it creates
+  // the row when none exists yet) while going through the same locked,
+  // recorded path as every other stock change.
   async function handleCreate(values: InventoryFormValues) {
-    const { error } = await api.POST("/inventories", {
+    const { error } = await api.POST("/stock-movements", {
       body: {
         productId: values.productId,
         warehouseId: values.warehouseId,
-        quantityOnHand: Number(values.quantityOnHand),
-        quantityReserved: Number(values.quantityReserved),
+        type: "ADJUSTMENT",
+        quantity: Number(values.quantity),
+        referenceType: "ADJUSTMENT",
+        fromReservation: false,
+        notes: values.notes || "opening count",
       },
     });
     if (error) throw error;
     setModal(null);
-    toast.success("Inventory record created");
+    toast.success("Stock adjusted");
     load();
   }
 
-  async function handleEdit(id: string, values: InventoryFormValues) {
-    const { error } = await api.PATCH("/inventories/{id}", {
-      params: { path: { id } },
+  async function handleEdit(inventory: Inventory, values: InventoryFormValues) {
+    const delta = Number(values.quantity) - inventory.quantityOnHand;
+    if (delta === 0) {
+      setModal(null);
+      return;
+    }
+    const { error } = await api.POST("/stock-movements", {
       body: {
-        quantityOnHand: Number(values.quantityOnHand),
-        quantityReserved: Number(values.quantityReserved),
+        productId: inventory.productId,
+        warehouseId: inventory.warehouseId,
+        type: "ADJUSTMENT",
+        quantity: delta,
+        referenceType: "ADJUSTMENT",
+        fromReservation: false,
+        notes: values.notes || undefined,
       },
     });
     if (error) throw error;
     setModal(null);
-    toast.success("Quantities corrected");
+    toast.success("Quantity adjusted");
     load();
   }
 
@@ -149,6 +169,12 @@ export function InventoryManager() {
       <TableCard>
         {isLoading && items.length === 0 ? (
           <LoadingState />
+        ) : forbidden ? (
+          <EmptyState
+            icon={LockKey}
+            title="Access restricted"
+            description="You don't have permission to view this."
+          />
         ) : items.length === 0 ? (
           <EmptyState
             icon={Boxes}
@@ -229,20 +255,22 @@ export function InventoryManager() {
       )}
 
       {modal !== null && modal !== "create" && (
-        <Modal title="Correct quantities" onClose={() => setModal(null)}>
+        <Modal title="Adjust quantity" onClose={() => setModal(null)}>
           <InventoryForm
             mode="edit"
             initial={{
               productId: modal.edit.productId,
               warehouseId: modal.edit.warehouseId,
-              quantityOnHand: String(modal.edit.quantityOnHand),
-              quantityReserved: String(modal.edit.quantityReserved),
+              quantity: String(modal.edit.quantityOnHand),
+              notes: "",
             }}
             productLabel={modal.edit.product?.name ?? ""}
             warehouseLabel={modal.edit.warehouse?.name ?? ""}
+            currentOnHand={modal.edit.quantityOnHand}
+            currentReserved={modal.edit.quantityReserved}
             productOptions={productOptions}
             warehouseOptions={warehouseOptions}
-            onSubmit={(values) => handleEdit(modal.edit.id, values)}
+            onSubmit={(values) => handleEdit(modal.edit, values)}
             onCancel={() => setModal(null)}
           />
         </Modal>

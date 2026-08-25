@@ -3,13 +3,15 @@
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import {
+  LockKey,
   PencilSimple as Pencil,
   Plus,
   Trash as Trash2,
   Truck,
 } from "@phosphor-icons/react";
 import { api } from "@/lib/api/client";
-import { getErrorMessage } from "@/lib/api/error";
+import { getErrorMessage, isForbidden } from "@/lib/api/error";
+import type { ApiErrorShape } from "@/lib/api/error";
 import { paginationQuery } from "@/lib/api/pagination";
 import type { components } from "@/lib/api/types";
 import { PageHeader } from "@/components/ui/page-header";
@@ -41,13 +43,14 @@ export function SuppliersManager() {
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
   const [isLoading, startLoad] = useTransition();
+  const [forbidden, setForbidden] = useState(false);
   const [modal, setModal] = useState<null | "create" | { edit: Supplier }>(
     null,
   );
 
   const load = useCallback(() => {
     startLoad(async () => {
-      const { data } = await api.GET("/suppliers", {
+      const { data, error } = await api.GET("/suppliers", {
         params: { query: paginationQuery(page, LIMIT) },
       });
       if (data) {
@@ -55,6 +58,7 @@ export function SuppliersManager() {
         setTotal(data.meta.total);
         setTotalPages(data.meta.totalPages);
       }
+      setForbidden(isForbidden(error));
     });
   }, [page, startLoad]);
 
@@ -81,13 +85,36 @@ export function SuppliersManager() {
     load();
   }
 
+  async function handleDeactivate(supplier: Supplier) {
+    const { error } = await api.PATCH("/suppliers/{id}", {
+      params: { path: { id: supplier.id } },
+      body: { isActive: false },
+    });
+    if (error) {
+      toast.error(getErrorMessage(error));
+      return;
+    }
+    toast.success(`${supplier.name} deactivated`);
+    load();
+  }
+
   async function handleDelete(supplier: Supplier) {
     if (!confirm(`Delete supplier "${supplier.name}"?`)) return;
     const { error } = await api.DELETE("/suppliers/{id}", {
       params: { path: { id: supplier.id } },
     });
     if (error) {
-      toast.error(getErrorMessage(error));
+      const statusCode = (error as ApiErrorShape).statusCode;
+      if (statusCode === 409 && supplier.isActive) {
+        toast.error(getErrorMessage(error), {
+          action: {
+            label: "Deactivate instead",
+            onClick: () => handleDeactivate(supplier),
+          },
+        });
+      } else {
+        toast.error(getErrorMessage(error));
+      }
       return;
     }
     toast.success("Supplier deleted");
@@ -113,6 +140,12 @@ export function SuppliersManager() {
       <TableCard>
         {isLoading && items.length === 0 ? (
           <LoadingState />
+        ) : forbidden ? (
+          <EmptyState
+            icon={LockKey}
+            title="Access restricted"
+            description="You don't have permission to view this."
+          />
         ) : items.length === 0 ? (
           <EmptyState
             icon={Truck}

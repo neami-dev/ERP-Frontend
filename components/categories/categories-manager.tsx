@@ -4,12 +4,13 @@ import { useCallback, useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import {
   TreeStructure as FolderTree,
+  LockKey,
   PencilSimple as Pencil,
   Plus,
   Trash as Trash2,
 } from "@phosphor-icons/react";
 import { api } from "@/lib/api/client";
-import { getErrorMessage } from "@/lib/api/error";
+import { getErrorMessage, isForbidden } from "@/lib/api/error";
 import { paginationQuery } from "@/lib/api/pagination";
 import type { components } from "@/lib/api/types";
 import { PageHeader } from "@/components/ui/page-header";
@@ -39,6 +40,7 @@ export function CategoriesManager() {
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
   const [isLoading, startLoad] = useTransition();
+  const [forbidden, setForbidden] = useState(false);
   const [parentOptions, setParentOptions] = useState<Category[]>([]);
   const [modal, setModal] = useState<null | "create" | { edit: Category }>(
     null,
@@ -46,7 +48,7 @@ export function CategoriesManager() {
 
   const load = useCallback(() => {
     startLoad(async () => {
-      const { data } = await api.GET("/categories", {
+      const { data, error } = await api.GET("/categories", {
         params: { query: paginationQuery(page, LIMIT) },
       });
       if (data) {
@@ -54,6 +56,7 @@ export function CategoriesManager() {
         setTotal(data.meta.total);
         setTotalPages(data.meta.totalPages);
       }
+      setForbidden(isForbidden(error));
     });
   }, [page, startLoad]);
 
@@ -132,6 +135,12 @@ export function CategoriesManager() {
       <TableCard>
         {isLoading && items.length === 0 ? (
           <LoadingState />
+        ) : forbidden ? (
+          <EmptyState
+            icon={LockKey}
+            title="Access restricted"
+            description="You don't have permission to view this."
+          />
         ) : items.length === 0 ? (
           <EmptyState
             icon={FolderTree}

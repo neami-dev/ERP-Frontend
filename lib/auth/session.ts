@@ -4,7 +4,8 @@ export type AuthUser = {
   firstName: string;
   lastName?: string;
   companyId: string;
-  companyName?: string;
+  companyName: string;
+  roleId: string;
 };
 
 const USER_KEY = "erp_user";
