@@ -29,9 +29,11 @@ export function Modal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 px-4"
       onClick={onClose}
     >
-      {/* DESIGN-zapier.md `ex-modal-card`: canvas surface, 12px, 24px padding. */}
+      {/* DESIGN-zapier.md `ex-modal-card`: canvas surface, 12px, 24px padding.
+          Capped to the viewport with its own scroll - the company profile
+          form is long enough to exceed a small screen's height otherwise. */}
       <div
-        className="w-full max-w-md rounded-md bg-canvas p-6 shadow-lg"
+        className="max-h-[85vh] w-full max-w-md overflow-y-auto rounded-md bg-canvas p-6 shadow-lg"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-5 flex items-center justify-between">

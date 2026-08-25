@@ -62,7 +62,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Return the JWT payload of the current user */
+        /**
+         * Return the current user
+         * @description The same user object signup and login return, read fresh from the database rather than from the token.
+         */
         get: operations["AuthController_getProfile"];
         put?: never;
         post?: never;
@@ -70,6 +73,96 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the users of the current company */
+        get: operations["UsersController_findAll"];
+        put?: never;
+        /** Create a user in the current company */
+        post: operations["UsersController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a user by ID */
+        get: operations["UsersController_findOne"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update a user's profile, active status or role */
+        patch: operations["UsersController_update"];
+        trace?: never;
+    };
+    "/roles/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List every permission a role can be granted */
+        get: operations["RolesController_listPermissions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the roles of the current company */
+        get: operations["RolesController_findAll"];
+        put?: never;
+        /** Create a role for the current company */
+        post: operations["RolesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/roles/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a role by ID */
+        get: operations["RolesController_findOne"];
+        put?: never;
+        post?: never;
+        /** Delete a role by ID */
+        delete: operations["RolesController_remove"];
+        options?: never;
+        head?: never;
+        /** Update a role by ID */
+        patch: operations["RolesController_update"];
         trace?: never;
     };
     "/companies/me": {
@@ -84,6 +177,25 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/companies/me/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download the current user's company logo */
+        get: operations["CompaniesController_downloadLogo"];
+        /** Replace the current user's company logo */
+        put: operations["CompaniesController_uploadLogo"];
+        post?: never;
+        /** Remove the current user's company logo */
+        delete: operations["CompaniesController_removeLogo"];
         options?: never;
         head?: never;
         patch?: never;
@@ -228,8 +340,7 @@ export interface paths {
         /** Get the inventory records of the current company */
         get: operations["InventoriesController_findAll"];
         put?: never;
-        /** Create an inventory record for the current company */
-        post: operations["InventoriesController_create"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -247,12 +358,14 @@ export interface paths {
         get: operations["InventoriesController_findOne"];
         put?: never;
         post?: never;
-        /** Delete an inventory record by ID */
+        /**
+         * Delete an empty stock record
+         * @description Only a record holding no stock can be removed. Adjust the count down to zero with a stock movement first.
+         */
         delete: operations["InventoriesController_remove"];
         options?: never;
         head?: never;
-        /** Correct the counted quantities of an inventory record */
-        patch: operations["InventoriesController_update"];
+        patch?: never;
         trace?: never;
     };
     "/suppliers": {
@@ -525,10 +638,12 @@ export interface components {
             /** @example ff83ac6c-40c8-4c36-b393-017f4e83b50b */
             companyId: string;
             /**
-             * @description Only returned by signup, where the company was just created.
+             * @description The company this user belongs to. Always present.
              * @example ABC Manufacturing
              */
-            companyName?: string;
+            companyName: string;
+            /** @example ff83ac6c-40c8-4c36-b393-017f4e83b50b */
+            roleId: string;
         };
         AuthResponseDto: {
             /**
@@ -547,17 +662,50 @@ export interface components {
             /** @example secret123 */
             password: string;
         };
-        JwtPayloadDto: {
-            /** @description User id. */
-            sub: string;
-            /** @example ali@abc.com */
+        CreateUserDto: {
+            /**
+             * Format: email
+             * @example ali@abc.com
+             */
             email: string;
-            /** @description Company the user belongs to. */
+            /**
+             * @description Password, at least 8 characters
+             * @example secret123
+             */
+            password: string;
+            /** @example Ali */
+            firstName: string;
+            /** @example Neami */
+            lastName?: string;
+            /**
+             * Format: uuid
+             * @example ff83ac6c-40c8-4c36-b393-017f4e83b50b
+             */
+            roleId: string;
+        };
+        CompanyLogo: {
             companyId: string;
-            /** @description Issued at, unix seconds. */
-            iat: number;
-            /** @description Expires at, unix seconds. */
-            exp: number;
+            company: components["schemas"]["Company"];
+            /**
+             * @description The sniffed content type, not the one the client claimed.
+             *
+             *     A client can send SVG bytes labelled `image/png`; SVG is XML that can
+             *     carry a `<script>` tag, and serving it back from this origin would be
+             *     stored XSS against an authenticated user. `detectImageType` reads the
+             *     file's own magic bytes: anything it cannot identify as PNG, JPEG or WebP
+             *     is refused before this row exists. A claim that merely disagrees with a
+             *     real, recognised image (JPEG bytes labelled `image/png`) is not an
+             *     attack — it is corrected silently and the true type is what gets stored.
+             */
+            contentType: string;
+            /** @description Decoded size in bytes, so "how big is it" never requires reading `data`. */
+            byteSize: number;
+            /** @description sha256 of `data`, hex-encoded. Used as the `ETag` on `GET`. */
+            checksum: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
         };
         Warehouse: {
             id: string;
@@ -625,6 +773,13 @@ export interface components {
             unitCost: number;
             purchaseOrderId: string;
             purchaseOrder: components["schemas"]["PurchaseOrder"];
+            /**
+             * @description What this line costs: `quantity × unitCost`.
+             *
+             *     Computed on load, not stored: a stored copy is one more thing that can
+             *     disagree with the two numbers it comes from.
+             */
+            lineTotal: number;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -654,8 +809,35 @@ export interface components {
             expectedDate?: string | null;
             notes?: string;
             items: components["schemas"]["PurchaseOrderItem"][];
+            /**
+             * @description What the whole order costs: the sum of its lines.
+             *
+             *     Computed on load rather than stored, so it cannot drift from the lines,
+             *     and never taken from the client — a total that arrives in a request body
+             *     is a price the client chose.
+             *
+             *     Absent when the items were not loaded with the order. Every endpoint that
+             *     returns an order does load them, so in practice it is always there; the
+             *     alternative would be answering `0` for an order that may well have lines.
+             */
+            totalAmount: number;
             company: components["schemas"]["Company"];
             companyId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        Supplier: {
+            id: string;
+            name: string;
+            email: string;
+            phone: string;
+            address: string;
+            isActive: boolean;
+            company: components["schemas"]["Company"];
+            companyId: string;
+            purchaseOrders: components["schemas"]["PurchaseOrder"][];
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -675,6 +857,31 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        Role: {
+            id: string;
+            name: string;
+            /**
+             * @description The permission strings this role grants — see `src/common/permissions/permission.ts`.
+             *     Ignored for the owner role: `isOwnerRole` grants everything regardless of
+             *     what is stored here.
+             */
+            permissions: string[];
+            /**
+             * @description True only for the single role auto-created at signup for a company.
+             *
+             *     It bypasses the permission check entirely (see `PermissionsGuard`), so an
+             *     owner always has every permission — including ones added to the catalog
+             *     later — without needing this row's `permissions` kept in sync. The API
+             *     refuses to edit or delete a role with this flag set.
+             */
+            isOwnerRole: boolean;
+            company: components["schemas"]["Company"];
+            companyId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
         User: {
             id: string;
             email: string;
@@ -683,6 +890,8 @@ export interface components {
             isActive: boolean;
             company: components["schemas"]["Company"];
             companyId: string;
+            role: components["schemas"]["Role"];
+            roleId: string;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -695,6 +904,54 @@ export interface components {
             phone?: string;
             address?: string;
             isActive: boolean;
+            /**
+             * @description Identifiant Commun de l'Entreprise — 15 digits, required on every Moroccan
+             *     invoice. Stored, never enforced: a company is created by signup with only
+             *     a name, so the profile is filled in afterwards.
+             */
+            ice?: string | null;
+            /** @description Identifiant Fiscal (IF), the tax identifier printed beside the ICE. */
+            taxId?: string | null;
+            /**
+             * @description Registre de Commerce number.
+             *
+             *     Meaningless on its own: the number is issued by one specific commercial
+             *     court, so an invoice prints it with {@link rcCity} — `RC: 123456 – Casablanca`.
+             */
+            rcNumber?: string | null;
+            /** @description The commercial court that issued {@link rcNumber}. */
+            rcCity?: string | null;
+            /** @description CNSS employer affiliation number, used on payroll documents. */
+            cnss?: string | null;
+            /** @description Taxe professionnelle (patente), the fifth entry in the invoice footer. */
+            patente?: string | null;
+            /**
+             * @description ISO 4217 code every amount in this company is expressed in.
+             *
+             *     A display label, not a conversion: no document carries its own currency,
+             *     so changing this relabels existing documents without converting them.
+             *
+             *     Restricted to two-decimal currencies. `roundMoney()` rounds to two places
+             *     and every money column is `numeric(10, 2)`, so a three-decimal currency
+             *     (TND, KWD) would be silently wrong in its last digit.
+             */
+            defaultCurrency: string;
+            /**
+             * @description Month the accounting year opens, 1–12. January for most companies.
+             *
+             *     **Reporting periods only.** Document numbers deliberately use the calendar
+             *     year — see `DocumentNumberService.format()`, which builds `PO-2026-000001`
+             *     from the current year. Wiring this into numbering would change how
+             *     documents are identified, which is a different decision from when the
+             *     books close.
+             */
+            fiscalYearStartMonth: number;
+            /**
+             * @description Kept in its own table so the bytes cannot be loaded by accident: a company
+             *     is joined on hot paths (sign-in loads `user.company`), and a logo has no
+             *     business travelling with them.
+             */
+            logo?: components["schemas"]["CompanyLogo"] | null;
             suppliers: components["schemas"]["Supplier"][];
             purchaseOrders: components["schemas"]["PurchaseOrder"][];
             documentSequences: components["schemas"]["DocumentSequence"][];
@@ -704,18 +961,68 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
-        Supplier: {
-            id: string;
+        UpdateUserDto: {
+            /** @example Ali */
+            firstName?: string;
+            /** @example Neami */
+            lastName?: string;
+            /**
+             * @description Deactivate a user instead of deleting them.
+             * @example false
+             */
+            isActive?: boolean;
+            /**
+             * Format: uuid
+             * @example ff83ac6c-40c8-4c36-b393-017f4e83b50b
+             */
+            roleId?: string;
+        };
+        CreateRoleDto: {
+            /** @example Warehouse Staff */
             name: string;
-            email: string;
-            phone: string;
-            address: string;
-            isActive: boolean;
-            company: components["schemas"]["Company"];
-            companyId: string;
-            purchaseOrders: components["schemas"]["PurchaseOrder"][];
-            /** Format: date-time */
-            createdAt: string;
+            /**
+             * @description Exact permissions this role grants.
+             * @example [
+             *       "products:read",
+             *       "stock-movements:create"
+             *     ]
+             */
+            permissions: ("products:create" | "products:read" | "products:update" | "products:delete" | "categories:create" | "categories:read" | "categories:update" | "categories:delete" | "suppliers:create" | "suppliers:read" | "suppliers:update" | "suppliers:delete" | "warehouses:create" | "warehouses:read" | "warehouses:update" | "warehouses:delete" | "customers:create" | "customers:read" | "customers:update" | "customers:delete" | "inventories:read" | "inventories:delete" | "stock-movements:create" | "stock-movements:read" | "purchases:create" | "purchases:read" | "purchases:update" | "purchases:delete" | "purchases:confirm" | "purchases:cancel" | "purchases:receive" | "companies:read" | "companies:update" | "users:read" | "users:manage" | "roles:manage")[];
+        };
+        UpdateRoleDto: {
+            /** @example Warehouse Staff */
+            name?: string;
+            /**
+             * @description Exact permissions this role grants.
+             * @example [
+             *       "products:read",
+             *       "stock-movements:create"
+             *     ]
+             */
+            permissions?: ("products:create" | "products:read" | "products:update" | "products:delete" | "categories:create" | "categories:read" | "categories:update" | "categories:delete" | "suppliers:create" | "suppliers:read" | "suppliers:update" | "suppliers:delete" | "warehouses:create" | "warehouses:read" | "warehouses:update" | "warehouses:delete" | "customers:create" | "customers:read" | "customers:update" | "customers:delete" | "inventories:read" | "inventories:delete" | "stock-movements:create" | "stock-movements:read" | "purchases:create" | "purchases:read" | "purchases:update" | "purchases:delete" | "purchases:confirm" | "purchases:cancel" | "purchases:receive" | "companies:read" | "companies:update" | "users:read" | "users:manage" | "roles:manage")[];
+        };
+        UploadCompanyLogoDto: {
+            /**
+             * @description What the client claims the file is. The upload is rejected if the bytes don't actually match — see detectImageType.
+             * @example image/png
+             * @enum {string}
+             */
+            contentType: "image/png" | "image/jpeg" | "image/webp";
+            /**
+             * Format: base64
+             * @description The image, base64-encoded, no `data:` prefix. At most 512 KB decoded.
+             * @example iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB...
+             */
+            data: string;
+        };
+        CompanyLogoDto: {
+            /** @example image/png */
+            contentType: string;
+            /**
+             * @description Decoded size, in bytes.
+             * @example 48231
+             */
+            byteSize: number;
             /** Format: date-time */
             updatedAt: string;
         };
@@ -741,6 +1048,47 @@ export interface components {
              * @example Casablanca, Morocco
              */
             address?: string;
+            /**
+             * @description Identifiant Commun de l'Entreprise — exactly 15 digits. Required on a Moroccan invoice.
+             * @example 001234567000025
+             */
+            ice?: string | null;
+            /**
+             * @description Identifiant Fiscal (IF), the tax identifier printed beside the ICE. Length varies, so only digits and a generous cap are enforced.
+             * @example 12345678
+             */
+            taxId?: string | null;
+            /**
+             * @description Registre de Commerce number, issued by one commercial court — pair it with `rcCity`. No single national format exists, so this only rejects obvious junk.
+             * @example 123456
+             */
+            rcNumber?: string | null;
+            /**
+             * @description The commercial court that issued the RC number.
+             * @example Casablanca
+             */
+            rcCity?: string | null;
+            /**
+             * @description CNSS employer affiliation number, used on payroll documents.
+             * @example 1234567
+             */
+            cnss?: string | null;
+            /**
+             * @description Taxe professionnelle (patente) number.
+             * @example 12345678
+             */
+            patente?: string | null;
+            /**
+             * @description ISO 4217 code every amount in this company is expressed in. A display label, not a conversion — there is no per-document currency, so changing this relabels existing documents rather than converting them.
+             * @example MAD
+             * @enum {string}
+             */
+            defaultCurrency?: "MAD" | "EUR" | "USD" | "GBP" | "CHF" | "CAD" | "AED" | "SAR";
+            /**
+             * @description Month the accounting year opens, 1-12. Reporting periods only — document numbers keep using the calendar year regardless of this value.
+             * @example 1
+             */
+            fiscalYearStartMonth?: number;
         };
         CreateProductDto: {
             /**
@@ -890,46 +1238,6 @@ export interface components {
              * @example 123 Industrial Way, City
              */
             address?: string;
-        };
-        CreateInventoryDto: {
-            /**
-             * Format: uuid
-             * @description The ID of the product.
-             * @example 550e8400-e29b-41d4-a716-446655440000
-             */
-            productId: string;
-            /**
-             * Format: uuid
-             * @description The ID of the warehouse.
-             * @example 660e8400-e29b-41d4-a716-446655440000
-             */
-            warehouseId: string;
-            /**
-             * @description The quantity currently on hand.
-             * @default 0
-             * @example 0
-             */
-            quantityOnHand: number;
-            /**
-             * @description The quantity currently reserved.
-             * @default 0
-             * @example 0
-             */
-            quantityReserved: number;
-        };
-        UpdateInventoryDto: {
-            /**
-             * @description The quantity currently on hand.
-             * @default 0
-             * @example 0
-             */
-            quantityOnHand: number;
-            /**
-             * @description The quantity currently reserved.
-             * @default 0
-             * @example 0
-             */
-            quantityReserved: number;
         };
         CreateSupplierDto: {
             /**
@@ -1107,6 +1415,12 @@ export interface components {
              */
             referenceId?: string;
             /**
+             * @description OUT only. `false` (the default) is a walk-in: the goods were never set aside, so they come out of available stock. `true` is a customer collecting what they reserved earlier, which lowers the reservation along with the stock. Sending it with any other type is rejected.
+             * @default false
+             * @example false
+             */
+            fromReservation: boolean;
+            /**
              * @description Additional notes about the movement.
              * @example Initial stock received.
              */
@@ -1128,6 +1442,18 @@ export interface components {
             referenceType: "PURCHASE_ORDER" | "SALES_ORDER" | "RETURN" | "ADJUSTMENT";
             /** @description Null only for a manual ADJUSTMENT, which has no source document. */
             referenceId: string | null;
+            /**
+             * @description True when this OUT collected stock that had been reserved, rather than
+             *     taking free stock off the shelf.
+             *
+             *     Recorded because the two are the same row otherwise, while their effect
+             *     differs: a reserved collection lowers `quantityReserved` as well as
+             *     `quantityOnHand`. Without this flag the history cannot explain why the
+             *     reservation fell, and the movements no longer replay to the counts.
+             *
+             *     Always false for every type other than OUT.
+             */
+            fromReservation: boolean;
             notes?: string;
             /** Format: date-time */
             createdAt: string;
@@ -1427,7 +1753,583 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JwtPayloadDto"];
+                    "application/json": components["schemas"]["AuthUserDto"];
+                };
+            };
+            /** @description Invalid input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Missing, invalid or expired token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Not found, or not in your company. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Unexpected server error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+        };
+    };
+    UsersController_findAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"][];
+                };
+            };
+            /** @description Invalid input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Missing, invalid or expired token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Not found, or not in your company. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Unexpected server error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+        };
+    };
+    UsersController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateUserDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+            /** @description Invalid input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Missing, invalid or expired token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Not found, or not in your company. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Unexpected server error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+        };
+    };
+    UsersController_findOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+            /** @description Invalid input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Missing, invalid or expired token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Not found, or not in your company. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Unexpected server error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+        };
+    };
+    UsersController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateUserDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+            /** @description Invalid input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Missing, invalid or expired token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Not found, or not in your company. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Unexpected server error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+        };
+    };
+    RolesController_listPermissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+            /** @description Invalid input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Missing, invalid or expired token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Not found, or not in your company. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Unexpected server error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+        };
+    };
+    RolesController_findAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Role"][];
+                };
+            };
+            /** @description Invalid input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Missing, invalid or expired token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Not found, or not in your company. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Unexpected server error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+        };
+    };
+    RolesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRoleDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Role"];
+                };
+            };
+            /** @description Invalid input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Missing, invalid or expired token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Not found, or not in your company. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Unexpected server error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+        };
+    };
+    RolesController_findOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Role"];
+                };
+            };
+            /** @description Invalid input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Missing, invalid or expired token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Not found, or not in your company. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Unexpected server error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+        };
+    };
+    RolesController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Role"];
+                };
+            };
+            /** @description Invalid input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Missing, invalid or expired token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Not found, or not in your company. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Unexpected server error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+        };
+    };
+    RolesController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRoleDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Role"];
                 };
             };
             /** @description Invalid input. */
@@ -1484,6 +2386,172 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Company"];
                 };
+            };
+            /** @description Invalid input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Missing, invalid or expired token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Not found, or not in your company. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Unexpected server error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+        };
+    };
+    CompaniesController_downloadLogo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The raw image bytes. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Missing, invalid or expired token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Not found, or not in your company. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Unexpected server error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+        };
+    };
+    CompaniesController_uploadLogo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UploadCompanyLogoDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyLogoDto"];
+                };
+            };
+            /** @description Invalid input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Missing, invalid or expired token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Not found, or not in your company. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Unexpected server error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+        };
+    };
+    CompaniesController_removeLogo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Invalid input. */
             400: {
@@ -2599,65 +3667,6 @@ export interface operations {
             };
         };
     };
-    InventoriesController_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateInventoryDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Inventory"];
-                };
-            };
-            /** @description Invalid input. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorDto"];
-                };
-            };
-            /** @description Missing, invalid or expired token. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorDto"];
-                };
-            };
-            /** @description Not found, or not in your company. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorDto"];
-                };
-            };
-            /** @description Unexpected server error. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorDto"];
-                };
-            };
-        };
-    };
     InventoriesController_findOne: {
         parameters: {
             query?: never;
@@ -2725,67 +3734,6 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Inventory"];
-                };
-            };
-            /** @description Invalid input. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorDto"];
-                };
-            };
-            /** @description Missing, invalid or expired token. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorDto"];
-                };
-            };
-            /** @description Not found, or not in your company. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorDto"];
-                };
-            };
-            /** @description Unexpected server error. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorDto"];
-                };
-            };
-        };
-    };
-    InventoriesController_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateInventoryDto"];
-            };
-        };
         responses: {
             200: {
                 headers: {

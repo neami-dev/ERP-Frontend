@@ -5,13 +5,14 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
 import {
+  LockKey,
   PencilSimple as Pencil,
   Plus,
   ShoppingCart,
   Trash as Trash2,
 } from "@phosphor-icons/react";
 import { api } from "@/lib/api/client";
-import { getErrorMessage } from "@/lib/api/error";
+import { getErrorMessage, isForbidden } from "@/lib/api/error";
 import { paginationQuery } from "@/lib/api/pagination";
 import type { components } from "@/lib/api/types";
 import { PageHeader } from "@/components/ui/page-header";
@@ -41,6 +42,10 @@ type Supplier = components["schemas"]["Supplier"];
 
 const LIMIT = 10;
 
+function formatMoney(value: number) {
+  return value.toFixed(2);
+}
+
 export function PurchasesManager() {
   const router = useRouter();
   const [items, setItems] = useState<PurchaseOrder[]>([]);
@@ -48,12 +53,13 @@ export function PurchasesManager() {
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
   const [isLoading, startLoad] = useTransition();
+  const [forbidden, setForbidden] = useState(false);
   const [supplierOptions, setSupplierOptions] = useState<Supplier[]>([]);
   const [showCreate, setShowCreate] = useState(false);
 
   const load = useCallback(() => {
     startLoad(async () => {
-      const { data } = await api.GET("/purchases", {
+      const { data, error } = await api.GET("/purchases", {
         params: { query: paginationQuery(page, LIMIT) },
       });
       if (data) {
@@ -61,6 +67,7 @@ export function PurchasesManager() {
         setTotal(data.meta.total);
         setTotalPages(data.meta.totalPages);
       }
+      setForbidden(isForbidden(error));
     });
   }, [page, startLoad]);
 
@@ -123,6 +130,12 @@ export function PurchasesManager() {
       <TableCard>
         {isLoading && items.length === 0 ? (
           <LoadingState />
+        ) : forbidden ? (
+          <EmptyState
+            icon={LockKey}
+            title="Access restricted"
+            description="You don't have permission to view this."
+          />
         ) : items.length === 0 ? (
           <EmptyState
             icon={ShoppingCart}
@@ -137,6 +150,7 @@ export function PurchasesManager() {
               <Th>Status</Th>
               <Th>Order date</Th>
               <Th>Expected date</Th>
+              <Th>Total</Th>
               <Th className="text-right">Actions</Th>
             </TableHead>
             <TableBody>
@@ -161,6 +175,9 @@ export function PurchasesManager() {
                   <Td className="text-body">{order.orderDate}</Td>
                   <Td className="text-body">
                     {order.expectedDate ?? "—"}
+                  </Td>
+                  <Td className="text-body">
+                    {formatMoney(order.totalAmount)}
                   </Td>
                   <Td>
                     <div className="flex justify-end gap-3">

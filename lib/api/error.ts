@@ -16,3 +16,14 @@ export function getErrorMessage(error: unknown): string {
   }
   return "Something went wrong. Please try again.";
 }
+
+// A role that can't read a resource gets a 403 with the same shape as any
+// other error - this just tells the caller which empty state to show instead
+// of the normal "nothing here yet" one.
+export function isForbidden(error: unknown): boolean {
+  return (
+    !!error &&
+    typeof error === "object" &&
+    (error as ApiErrorShape).statusCode === 403
+  );
+}

@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import {
   ArrowLeft,
   CheckCircle as CheckCircle2,
+  LockKey,
   PencilSimple as Pencil,
   Package as PackageCheck,
   Plus,
@@ -14,7 +15,7 @@ import {
   XCircle,
 } from "@phosphor-icons/react";
 import { api } from "@/lib/api/client";
-import { getErrorMessage } from "@/lib/api/error";
+import { getErrorMessage, isForbidden } from "@/lib/api/error";
 import { paginationQuery } from "@/lib/api/pagination";
 import type { components } from "@/lib/api/types";
 import { Button } from "@/components/ui/button";
@@ -63,6 +64,7 @@ export function PurchaseDetail({ id }: { id: string }) {
   const router = useRouter();
   const [order, setOrder] = useState<PurchaseOrder | null>(null);
   const [isLoading, startLoad] = useTransition();
+  const [forbidden, setForbidden] = useState(false);
   const [modal, setModal] = useState<ModalState>(null);
   const [supplierOptions, setSupplierOptions] = useState<Supplier[]>([]);
   const [productOptions, setProductOptions] = useState<Product[]>([]);
@@ -70,10 +72,11 @@ export function PurchaseDetail({ id }: { id: string }) {
 
   const load = useCallback(() => {
     startLoad(async () => {
-      const { data } = await api.GET("/purchases/{id}", {
+      const { data, error } = await api.GET("/purchases/{id}", {
         params: { path: { id } },
       });
       if (data) setOrder(data);
+      setForbidden(isForbidden(error));
     });
   }, [id, startLoad]);
 
@@ -224,6 +227,16 @@ export function PurchaseDetail({ id }: { id: string }) {
     return <LoadingState />;
   }
 
+  if (forbidden) {
+    return (
+      <EmptyState
+        icon={LockKey}
+        title="Access restricted"
+        description="You don't have permission to view this."
+      />
+    );
+  }
+
   if (!order) {
     return (
       <EmptyState
@@ -236,10 +249,6 @@ export function PurchaseDetail({ id }: { id: string }) {
 
   const isDraft = order.status === "DRAFT";
   const isConfirmed = order.status === "CONFIRMED";
-  const total = order.items.reduce(
-    (sum, item) => sum + item.quantity * item.unitCost,
-    0,
-  );
 
   return (
     <div>
@@ -343,7 +352,7 @@ export function PurchaseDetail({ id }: { id: string }) {
                     {formatMoney(item.unitCost)}
                   </Td>
                   <Td className="text-body">
-                    {formatMoney(item.quantity * item.unitCost)}
+                    {formatMoney(item.lineTotal)}
                   </Td>
                   {isDraft && (
                     <Td>
@@ -376,7 +385,7 @@ export function PurchaseDetail({ id }: { id: string }) {
           <div className="flex justify-end border-t border-mute px-4 py-3 text-sm">
             <span className="text-body">Total&nbsp;</span>
             <span className="font-medium text-ink">
-              {formatMoney(total)}
+              {formatMoney(order.totalAmount)}
             </span>
           </div>
         )}

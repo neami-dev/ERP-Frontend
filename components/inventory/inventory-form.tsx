@@ -1,24 +1,31 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Field, Input, Select } from "@/components/ui/field";
+import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/form-error";
 
 export type InventoryFormValues = {
   productId: string;
   warehouseId: string;
-  quantityOnHand: string;
-  quantityReserved: string;
+  quantity: string;
+  notes: string;
 };
 
 type Option = { id: string; name: string };
 
+// The backend no longer accepts an absolute quantity - `POST /inventories` and
+// `PATCH /inventories/:id` are gone, replaced by `POST /stock-movements` with
+// an ADJUSTMENT type that takes a delta. This form still asks for a target
+// number (nicer to type than "how much did it change by"); the manager
+// computes the delta before sending it.
 export function InventoryForm({
   mode,
   initial,
   productLabel,
   warehouseLabel,
+  currentOnHand,
+  currentReserved,
   productOptions,
   warehouseOptions,
   onSubmit,
@@ -28,6 +35,8 @@ export function InventoryForm({
   initial?: InventoryFormValues;
   productLabel?: string;
   warehouseLabel?: string;
+  currentOnHand?: number;
+  currentReserved?: number;
   productOptions: Option[];
   warehouseOptions: Option[];
   onSubmit: (values: InventoryFormValues) => Promise<void>;
@@ -35,12 +44,8 @@ export function InventoryForm({
 }) {
   const [productId, setProductId] = useState(initial?.productId ?? "");
   const [warehouseId, setWarehouseId] = useState(initial?.warehouseId ?? "");
-  const [quantityOnHand, setQuantityOnHand] = useState(
-    initial?.quantityOnHand ?? "0",
-  );
-  const [quantityReserved, setQuantityReserved] = useState(
-    initial?.quantityReserved ?? "0",
-  );
+  const [quantity, setQuantity] = useState(initial?.quantity ?? "0");
+  const [notes, setNotes] = useState(initial?.notes ?? "");
   const [error, setError] = useState<unknown>(null);
   const [pending, setPending] = useState(false);
 
@@ -49,7 +54,7 @@ export function InventoryForm({
     setError(null);
     setPending(true);
     try {
-      await onSubmit({ productId, warehouseId, quantityOnHand, quantityReserved });
+      await onSubmit({ productId, warehouseId, quantity, notes });
     } catch (err) {
       setError(err);
     } finally {
@@ -98,6 +103,18 @@ export function InventoryForm({
               ))}
             </Select>
           </Field>
+
+          <Field label="Opening quantity on hand" htmlFor="quantity" required>
+            <Input
+              id="quantity"
+              type="number"
+              step="1"
+              min="0"
+              required
+              value={quantity}
+              onChange={(e) => setQuantity(e.target.value)}
+            />
+          </Field>
         </>
       ) : (
         <>
@@ -112,33 +129,52 @@ export function InventoryForm({
               readOnly
             />
           </Field>
+
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Current on hand" htmlFor="currentOnHand">
+              <Input
+                id="currentOnHand"
+                value={String(currentOnHand ?? 0)}
+                disabled
+                readOnly
+              />
+            </Field>
+            <Field label="Current reserved" htmlFor="currentReserved">
+              <Input
+                id="currentReserved"
+                value={String(currentReserved ?? 0)}
+                disabled
+                readOnly
+              />
+            </Field>
+          </div>
+          <p className="-mt-2 text-xs text-body-mid">
+            Reserved stock changes when it&apos;s booked or released, not
+            from here.
+          </p>
+
+          <Field label="New quantity on hand" htmlFor="quantity" required>
+            <Input
+              id="quantity"
+              type="number"
+              step="1"
+              min="0"
+              required
+              value={quantity}
+              onChange={(e) => setQuantity(e.target.value)}
+            />
+          </Field>
         </>
       )}
 
-      <div className="grid grid-cols-2 gap-3">
-        <Field label="Quantity on hand" htmlFor="quantityOnHand" required>
-          <Input
-            id="quantityOnHand"
-            type="number"
-            step="1"
-            min="0"
-            required
-            value={quantityOnHand}
-            onChange={(e) => setQuantityOnHand(e.target.value)}
-          />
-        </Field>
-        <Field label="Quantity reserved" htmlFor="quantityReserved" required>
-          <Input
-            id="quantityReserved"
-            type="number"
-            step="1"
-            min="0"
-            required
-            value={quantityReserved}
-            onChange={(e) => setQuantityReserved(e.target.value)}
-          />
-        </Field>
-      </div>
+      <Field label="Notes" htmlFor="notes">
+        <Textarea
+          id="notes"
+          rows={2}
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+        />
+      </Field>
 
       <div className="mt-2 flex justify-end gap-2">
         <Button type="button" variant="secondary" onClick={onCancel}>

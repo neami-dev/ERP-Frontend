@@ -1,11 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useState, useTransition } from "react";
-import { ArrowsLeftRight as ArrowLeftRight } from "@phosphor-icons/react";
+import { toast } from "sonner";
+import {
+  ArrowsLeftRight as ArrowLeftRight,
+  LockKey,
+  Plus,
+} from "@phosphor-icons/react";
 import { api } from "@/lib/api/client";
+import { isForbidden } from "@/lib/api/error";
 import { paginationQuery } from "@/lib/api/pagination";
 import type { components } from "@/lib/api/types";
 import { PageHeader } from "@/components/ui/page-header";
+import { Button } from "@/components/ui/button";
 import {
   TableCard,
   Table,
@@ -20,9 +27,16 @@ import { LoadingState } from "@/components/ui/loading-state";
 import { Pagination } from "@/components/ui/pagination";
 import { Badge, type BadgeTone } from "@/components/ui/badge";
 import { Select } from "@/components/ui/field";
+import { Modal } from "@/components/ui/modal";
+import {
+  StockMovementForm,
+  type StockMovementFormValues,
+} from "./stock-movement-form";
 
 type StockMovement = components["schemas"]["StockMovement"];
 type MovementType = StockMovement["type"];
+type Product = components["schemas"]["Product"];
+type Warehouse = components["schemas"]["Warehouse"];
 
 const LIMIT = 10;
 
@@ -50,11 +64,15 @@ export function StockMovementsManager() {
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
   const [isLoading, startLoad] = useTransition();
+  const [forbidden, setForbidden] = useState(false);
   const [type, setType] = useState<MovementType | "">("");
+  const [showRecord, setShowRecord] = useState(false);
+  const [productOptions, setProductOptions] = useState<Product[]>([]);
+  const [warehouseOptions, setWarehouseOptions] = useState<Warehouse[]>([]);
 
   const load = useCallback(() => {
     startLoad(async () => {
-      const { data } = await api.GET("/stock-movements", {
+      const { data, error } = await api.GET("/stock-movements", {
         params: {
           query: paginationQuery(page, LIMIT, type ? { type } : undefined),
         },
@@ -64,6 +82,7 @@ export function StockMovementsManager() {
         setTotal(data.meta.total);
         setTotalPages(data.meta.totalPages);
       }
+      setForbidden(isForbidden(error));
     });
   }, [page, type, startLoad]);
 
@@ -71,9 +90,52 @@ export function StockMovementsManager() {
     load();
   }, [load]);
 
+  useEffect(() => {
+    if (!showRecord) return;
+    api
+      .GET("/products", { params: { query: paginationQuery(1, 100) } })
+      .then(({ data }) => {
+        if (data) setProductOptions(data.data);
+      });
+    api
+      .GET("/warehouses", { params: { query: paginationQuery(1, 100) } })
+      .then(({ data }) => {
+        if (data) setWarehouseOptions(data.data);
+      });
+  }, [showRecord]);
+
+  async function handleRecord(values: StockMovementFormValues) {
+    const { error } = await api.POST("/stock-movements", {
+      body: {
+        productId: values.productId,
+        warehouseId: values.warehouseId,
+        type: values.type,
+        quantity: Number(values.quantity),
+        unitCost: values.unitCost ? Number(values.unitCost) : undefined,
+        referenceType: values.referenceType,
+        referenceId: values.type === "ADJUSTMENT" ? undefined : values.referenceId,
+        fromReservation: values.fromReservation,
+        notes: values.notes || undefined,
+      },
+    });
+    if (error) throw error;
+    setShowRecord(false);
+    toast.success("Stock movement recorded");
+    setPage(1);
+    load();
+  }
+
   return (
     <div>
-      <PageHeader title="Stock Movements" />
+      <PageHeader
+        title="Stock Movements"
+        action={
+          <Button onClick={() => setShowRecord(true)}>
+            <Plus className="h-4 w-4" />
+            Record movement
+          </Button>
+        }
+      />
 
       <div className="mb-4 flex items-center gap-2">
         <label htmlFor="type-filter" className="text-sm text-body">
@@ -100,6 +162,12 @@ export function StockMovementsManager() {
       <TableCard>
         {isLoading && items.length === 0 ? (
           <LoadingState />
+        ) : forbidden ? (
+          <EmptyState
+            icon={LockKey}
+            title="Access restricted"
+            description="You don't have permission to view this."
+          />
         ) : items.length === 0 ? (
           <EmptyState
             icon={ArrowLeftRight}
@@ -131,7 +199,14 @@ export function StockMovementsManager() {
                     {m.warehouse?.name ?? "—"}
                   </Td>
                   <Td>
-                    <Badge tone={TYPE_TONE[m.type]}>{m.type}</Badge>
+                    <div className="flex flex-col gap-1">
+                      <Badge tone={TYPE_TONE[m.type]}>{m.type}</Badge>
+                      {m.type === "OUT" && m.fromReservation && (
+                        <span className="text-xs text-body-mid">
+                          from reservation
+                        </span>
+                      )}
+                    </div>
                   </Td>
                   <Td className="text-body">{m.quantity}</Td>
                   <Td className="text-body">
@@ -162,6 +237,17 @@ export function StockMovementsManager() {
           onPageChange={setPage}
         />
       </TableCard>
+
+      {showRecord && (
+        <Modal title="Record movement" onClose={() => setShowRecord(false)}>
+          <StockMovementForm
+            productOptions={productOptions}
+            warehouseOptions={warehouseOptions}
+            onSubmit={handleRecord}
+            onCancel={() => setShowRecord(false)}
+          />
+        </Modal>
+      )}
     </div>
   );
 }
